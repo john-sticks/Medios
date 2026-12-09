@@ -43,12 +43,12 @@ namespace Medios.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? msg = null)
+        public IActionResult Index(string? msg = null)
         {
             var control = _serviceProvider.GetService<ContencionProduccionService>();
             if (control?.Habilitado == true)
             {
-                var estado = await control.ConsultarAsync(HttpContext.RequestAborted);
+                var estado = control.EstadoLocal();
                 ViewBag.ContencionActiva = estado.Activa;
                 ViewBag.ContencionNoDisponible = !estado.Conocido;
             }
@@ -145,7 +145,7 @@ namespace Medios.Controllers
             var controlContencion = _serviceProvider.GetService<ContencionProduccionService>();
             if (controlContencion?.Habilitado == true && !esDesarrollador)
             {
-                var estado = await controlContencion.ConsultarAsync(HttpContext.RequestAborted);
+                var estado = controlContencion.EstadoLocal();
                 if (estado.Activa)
                 {
                     ViewBag.ContencionActiva = true;

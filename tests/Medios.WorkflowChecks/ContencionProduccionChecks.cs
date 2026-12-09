@@ -59,6 +59,7 @@ internal static class ContencionProduccionChecks
                 "contención activa sin test informa al usuario que contacte al administrador");
             handler.Fallar=false;
             handler.Activa=false;
+            await remoto.ConsultarAsync(default);
             http = Contexto("DELEGACION", "/Nota/Listado", "GET");
             await middleware.InvokeAsync(http,remoto,uso);
             Check(passed, "se recupera el acceso al desactivar contención");

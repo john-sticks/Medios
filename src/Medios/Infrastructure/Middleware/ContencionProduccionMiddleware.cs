@@ -37,7 +37,7 @@ public sealed class ContencionProduccionMiddleware(RequestDelegate next)
         var developer = http.User.HasClaim("RolReal", "DESARROLLADOR") && http.User.IsInRole("DESARROLLADOR");
         if (!login && !developer && http.User.Identity?.IsAuthenticated == true)
         {
-            var estado = await remoto.ConsultarAsync(http.RequestAborted);
+            var estado = remoto.EstadoLocal();
             if (estado.Activa)
             {
                 if (HttpMethods.IsGet(http.Request.Method)) http.Response.Redirect("/Login");

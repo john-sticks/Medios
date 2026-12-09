@@ -16,6 +16,8 @@ public sealed class ContencionProduccionService(HttpClient client, IConfiguratio
     ILogger<ContencionProduccionService> logger, EstadoContencionProduccionStore memoria)
 {
     public bool Habilitado => configuration["Deployment:Environment"] == "Production";
+    public EstadoContencionRemota EstadoLocal() => Habilitado
+        ? memoria.EstadoLocal() : new(false, false, true);
     private sealed record Agente(string receiver, string token, string secret);
     private Agente LeerAgente()
     {
@@ -55,6 +57,7 @@ public sealed class ContencionProduccionService(HttpClient client, IConfiguratio
             var estado = await response.Content.ReadFromJsonAsync<EstadoContencionRemota>(ct);
             if (estado is not { Conocido: true })
                 throw new InvalidOperationException("El estado remoto no está confirmado.");
+            memoria.Actualizar(estado);
             await memoria.GuardarAsync(estado.Activa, ct);
             return estado;
         }
@@ -62,12 +65,7 @@ public sealed class ContencionProduccionService(HttpClient client, IConfiguratio
         catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or OperationCanceledException)
         {
             logger.LogWarning("No se pudo consultar la contención ({Tipo}).", e.GetType().Name);
-            try { return new(memoria.UltimoEstado() ?? true, false, false); }
-            catch (Exception fallo) when (fallo is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or JsonException)
-            {
-                logger.LogWarning("No se pudo leer el último estado de contención ({Tipo}).", fallo.GetType().Name);
-                return new(true, false, false);
-            }
+            return memoria.MarcarNoDisponible();
         }
         finally { memoria.Consulta.Release(); }
     }

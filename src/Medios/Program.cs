@@ -108,6 +108,7 @@ namespace Medios
                 .ConfigurePrimaryHttpMessageHandler(() => new ContencionCurlHandler());
             builder.Services.AddSingleton<RetornoProduccionUso>();
             builder.Services.AddSingleton<EstadoContencionProduccionStore>();
+            builder.Services.AddHostedService<ContencionProduccionWorker>();
             builder.Services.AddSingleton<ModoOperativoStore>();
             builder.Services.AddSingleton<CopiaUso>();
             builder.Services.AddScoped<DatosTestContext>();
